@@ -1,5 +1,7 @@
 # Development notes — Maramau for Freenove/Freemove FNK01044B 2.8"
 
+> **Historical note (2026-12-12):** these are the bring-up notes from the former standalone Maramau port (tag `v0.1.0-beta`). Active firmware source now lives in the ESP32Marauder fork, branch `port/freenove-fnk01044b` (<https://github.com/chinderdelis/ESP32Marauder>), rebased on upstream `develop` and submitted as upstream PR #1712. This repository is now the release/docs channel; see `NOTE.md`. Pin mapping and hardware findings below still apply.
+
 This document records the porting work behind this repository so the project can be
 understood and continued. It complements `README.md`.
 

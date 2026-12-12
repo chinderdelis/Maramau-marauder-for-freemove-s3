@@ -6,6 +6,8 @@ This repository is based on upstream ESP32Marauder by **Just Call Me Koko**. Ups
 
 > **Status: beta.** The features tested on this board work as expected. If you encounter malfunctions, missing features, or bugs, please open an issue to report them (see [Known limitations](#known-limitations-fnk01044b-28-beta) and [Roadmap / TODO](#roadmap--todo)).
 
+**Repository role.** This repository is the Maramau release channel for the FNK0104B 2.8" board: prebuilt firmware, release notes, and documentation. Firmware source is maintained in the [ESP32Marauder fork](https://github.com/chinderdelis/ESP32Marauder) (branch `port/freenove-fnk01044b`, rebased on upstream `develop`; upstream PR [#1712](https://github.com/justcallmekoko/ESP32Marauder/pull/1712), related issue [#1711](https://github.com/justcallmekoko/ESP32Marauder/issues/1711)). Each release updates both repositories from the same fork commit. The former standalone PlatformIO source tree remains available at tag `v0.1.0-beta` in this repository's history. See `NOTE.md` for the sync workflow.
+
 ## Target hardware
 
 - Board: Freenove / Freemove ESP32-S3 Display **FNK01044B / FNK0104B** (2.8")
@@ -22,7 +24,7 @@ This repository is based on upstream ESP32Marauder by **Just Call Me Koko**. Ups
 
 ## What is implemented in this port
 
-- `MARAUDER_FREEMOVE_FNK01044B` board target (`esp32_marauder/configs.h`)
+- `MARAUDER_FREENOVE_FNK0104B` board target (in the fork: `esp32_marauder/configs.h`, branch `port/freenove-fnk01044b`)
 - ILI9341 SPI display configuration and backlight control (GPIO45)
 - FT6336U capacitive touch (I2C: SDA=16, SCL=15, INT=17, RST=18)
 - Wi-Fi, Bluetooth (NimBLE), menu/UI, Evil Portal, and other upstream Marauder features enabled by the target configuration
@@ -54,31 +56,14 @@ python -m esptool --chip esp32s3 -p /dev/ttyACM0 --no-stub write_flash --flash_m
 - **SD card:** ✅ works. On the FNK01044B the card is wired to the **SDMMC** bus (`CLK=38, CMD=40, D0=39`, 1-bit), not SPI (`SD_CS=21` is unused). The firmware initializes it via `SD_MMC` and auto-creates `/SCRIPTS`. Verified on hardware: boot no longer prints "Failed to mount SD Card (SDMMC)" and `ls /` lists the card.
 - **GPS:** enabled in configuration (UART pins mapped in `configs.h`), but not validated on hardware without an attached GPS module.
 - **Battery:** percentage is derived from `BAT_ADC` (GPIO9, 2:1 divider, linear estimate 3.30–4.15 V). It is an estimate and can be inaccurate under load. Charging status (TP4054 `CHRG`) is not mapped to an ESP32 GPIO on this board, so a dedicated charging indicator is not available.
-- **PSRAM:** ✅ resolved. The module is an ESP32-S3 N16R8 with 8 MB **Octal (OPI)** PSRAM; it now initializes correctly (`psramInit()` succeeds, status bar shows `P:` usage). The build uses `board_build.arduino.memory_type = qio_opi`.
+- **PSRAM:** ✅ resolved. The module is an ESP32-S3 N16R8 with 8 MB **Octal (OPI)** PSRAM; it now initializes correctly (`psramInit()` succeeds, status bar shows `P:` usage). The fork CI/installer targets for this board select OPI PSRAM.
 - **USB CDC serial / flashing:** flashing over native USB CDC (`/dev/ttyACM0`) is reliable with `esptool.py --no-stub` at default baud (921600 triggers a native-USB stall). Persistent serial logging over CDC works after boot.
 
 ## Build and flash (from source)
 
-Requirements: [PlatformIO Core](https://platformio.org/) and an ESP32-S3 toolchain (this project uses `espressif32@6.7.0` / Arduino 2.0.16).
+Firmware source is maintained in the ESP32Marauder fork — <https://github.com/chinderdelis/ESP32Marauder>, branch `port/freenove-fnk01044b`, rebased on upstream `develop` (upstream PR [#1712](https://github.com/justcallmekoko/ESP32Marauder/pull/1712)). Build there with the upstream tooling described in the upstream README/CI matrix (`installer/targets.json` includes the Freenove FNK0104B 2.8-inch target). The former standalone PlatformIO tree was removed from this repository and is preserved at tag `v0.1.0-beta`.
 
-```bash
-cd esp32_marauder
-pio run -e freenove_fnk01044b_s3
-```
-
-Build outputs (after a successful build):
-- `esp32_marauder/.pio/build/freenove_fnk01044b_s3/bootloader.bin` (`0x0`)
-- `esp32_marauder/.pio/build/freenove_fnk01044b_s3/partitions.bin` (`0x8000`)
-- `esp32_marauder/.pio/build/freenove_fnk01044b_s3/firmware.bin` (`0x10000`)
-
-Flash with esptool:
-
-```bash
-python -m esptool --chip esp32s3 -p /dev/ttyACM0 -b 460800 \
-  write-flash 0x0 esp32_marauder/.pio/build/freenove_fnk01044b_s3/bootloader.bin \
-               0x8000 esp32_marauder/.pio/build/freenove_fnk01044b_s3/partitions.bin \
-               0x10000 esp32_marauder/.pio/build/freenove_fnk01044b_s3/firmware.bin
-```
+To flash a released build without compiling, use the tracked binaries in `firmware/fnk01044b_s3_2.8/` with the `esptool` command in [Flashable binaries](#flashable-binaries) above (merged image at `0x0`).
 
 If the device boot-loops after flashing only the app, flash bootloader + partitions + app together, or flash the merged image at `0x0`.
 
@@ -91,15 +76,16 @@ If the device boot-loops after flashing only the app, flash bootloader + partiti
 
 ## Repository layout
 
-- `esp32_marauder/` — firmware source and PlatformIO project (env: `freenove_fnk01044b_s3`)
-- `firmware/fnk01044b_s3_2.8/` — prebuilt flashable binaries (merged + split)
-- `User_Setup_maramau_freenove_s3_28.h`, `User_Setup_Select.h` — TFT_eSPI setup used by this port
+- `firmware/fnk01044b_s3_2.8/` — prebuilt flashable binaries (merged + split) and `FLASH.md`
 - `docs/images/` — board and screenshot images used by this README
+- `DEVELOPMENT.md` — historical bring-up/porting notes for the FNK01044B 2.8"
+- `NOTE.md` — internal project state and the dual-repository release sync workflow
+- Firmware source: <https://github.com/chinderdelis/ESP32Marauder> (branch `port/freenove-fnk01044b`)
 
 ## License and attribution
 
 - **Upstream:** [ESP32Marauder](https://github.com/justcallmekoko/ESP32Marauder) by Just Call Me Koko. This is a derivative/port; upstream attribution is retained.
-- **ESP32Marauder / Maramau source in this repository:** [MIT License](LICENSE) (upstream copyright notice preserved).
+- **Maramau documentation and release binaries in this repository:** [MIT License](LICENSE) (upstream copyright notice preserved).
 - **Third-party libraries:** see upstream/library licenses. Note: ESPAsyncWebServer is LGPL-3.0, which has implications for distributing compiled binaries.
 - **Freenove board image:** `docs/images/FNK0104B_Bottom.png` is from the [Freenove ESP32-S3 Display repository](https://github.com/Freenove/Freenove_ESP32_S3_Display) (CC BY-NC-SA 3.0). It is used here for hardware identification only.
 
