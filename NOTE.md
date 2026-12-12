@@ -8,7 +8,12 @@ scheda Freenove/Freemove FNK0104B 2.8"; il sorgente attivo sta nel fork
 `chinderdelis/ESP32Marauder`, branch `port/freenove-fnk01044b` (head `124a110`, rebasato su
 upstream `develop` `22385e7` = v1.21.1), con PR (pull request = proposta di modifica su GitHub)
 upstream #1712 aperta e CI (controlli automatici) verde. La riduzione di questo repo a
-release/docs/firmware è pubblicata su `main` (commit `5175208`).
+release/docs/firmware è pubblicata su `main` (commit `5175208`, follow-up docs `cc38e20`).
+Controllo upstream del 2026-12-12: PR #1712 aperta e mergiable, CI verde, **nessuna risposta
+dei maintainer** (0 review/commenti loro; unico commento è il nostro rebase), issue #1711 aperta
+senza commenti; ultima release stabile upstream **v1.21.1** e `develop` fermo a `22385e7`:
+il branch è già allineato (7 avanti / 0 indietro), nessun rebase necessario finché `develop`
+non avanza.
 
 ## Obiettivo
 
@@ -60,6 +65,11 @@ Fatto e verificato (sessione 2026-12-12):
 - Untracked di `maramau` confrontati con diff ricorsivo contro la copia upstream: tutti identici
   tranne la PNG `marauder`, salvata nel backup indicato sopra.
 - Rebase: `git rev-list --left-right --count HEAD...upstream/develop` = `7 0` prima del push.
+- Stato upstream verificato il 2026-12-12 via `gh`: PR #1712 `OPEN`/`MERGEABLE`, head
+  `124a110`, 0 review e nessun commento dei maintainer (solo il nostro commento di rebase);
+  issue #1711 aperta con 0 commenti; release stabile più recente v1.21.1 (2026-12-03);
+  `develop` = `22385e7` (invariato dal 2026-12-01); confronto API `develop...fork` =
+  ahead 7 / behind 0. Nessuna nuova release a cui riallinearsi.
 
 ## Cosa NON è verificato
 
@@ -84,6 +94,9 @@ Checklist release sincronizzata (ripetere per ogni nuova release):
    note con base upstream + commit fork + link PR #1712; aggiornare questo file e `README.md`.
 4. Commento breve sulla PR #1712 con link alla nuova Release Maramau.
 5. Chiudere l'issue upstream #1711 solo dopo il merge della PR.
+6. Monitorare PR #1712: se dopo circa una settimana dal commento di rebase (2026-12-12) non
+   arriva risposta, un unico follow-up educato (CI verde + validazione hardware); riallineare
+   il branch solo quando `upstream/develop` avanza oltre `22385e7`.
 
 ## Regole di sicurezza specifiche
 
