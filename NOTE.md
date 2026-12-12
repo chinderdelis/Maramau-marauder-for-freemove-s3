@@ -8,8 +8,7 @@ scheda Freenove/Freemove FNK0104B 2.8"; il sorgente attivo sta nel fork
 `chinderdelis/ESP32Marauder`, branch `port/freenove-fnk01044b` (head `124a110`, rebasato su
 upstream `develop` `22385e7` = v1.21.1), con PR (pull request = proposta di modifica su GitHub)
 upstream #1712 aperta e CI (controlli automatici) verde. La riduzione di questo repo a
-release/docs/firmware è in pubblicazione su `main`: verificare con
-`git -C /home/anto/progetti/freemoove/maramau log --oneline -3`.
+release/docs/firmware è pubblicata su `main` (commit `5175208`).
 
 ## Obiettivo
 
