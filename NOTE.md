@@ -13,7 +13,9 @@ Aggiornato al 2026-12-21.
 - CI della #1712: 23 passati, 7 falliti, 3 saltati. FNK0104B passa. I 7 falliti sono altre schede,
   le stesse 7 falliscono nella nightly di upstream `master` (`BlerpCheck.cpp` della 1.22).
 - Scheda: caricata con la build CI v1.22.0 e funzionante.
-- Questo repo: la release `v0.1.0-beta` contiene ancora i **binari vecchi**, non la 1.22.
+- Release Maramau `maramau-fnk0104b-v1.22.0`: fork `port/fnk0104b-battery-led`, commit `8bd8469`
+  (batteria su GPIO9 e LED RGB su GPIO42, non ancora nella #1712). App compilata in locale con
+  `~/.cache/fnk-build/build.sh` (stesse versioni della CI), provata sulla scheda.
 
 ## Obiettivo
 
@@ -70,15 +72,14 @@ Fatto e verificato (sessione 2026-12-12):
 
 - GPS: abilitato in configurazione ma senza modulo.
 - CSI motion: omesso di proposito (vedi issue upstream #1711).
-- Build locale con arduino-cli: non eseguita, si usa la build della CI GitHub.
+- Build con batteria e LED: compilata solo in locale, non dalla CI.
 - Copia completa dei 16 MB di flash: la lettura via USB si è interrotta due volte a circa il 18%.
 
 ## Prossimi passi
 
 1. Aspettare la review della #1712 e la correzione upstream delle 7 schede (vedi PR upstream
    #1738, da verificare che le risolva tutte).
-2. Facoltativo: nuova release Maramau con i binari v1.22.0 (FULL/app/bootloader/partitions),
-   note con base upstream, commit del fork e link alla #1712; aggiornare `README.md`.
+2. Proporre upstream batteria e LED: aggiungerli alla #1712 o con una PR successiva.
 3. Per ogni nuova versione: `git fetch upstream`, rebase su `upstream/develop` (mai `master` da
    solo: upstream ha anche un tag con quel nome, issue #1726), test, push
    `--force-with-lease` sul solo branch del port, controllo CI.

@@ -28,8 +28,10 @@ This repository is based on upstream ESP32Marauder by **Just Call Me Koko**. Ups
 - ILI9341 SPI display configuration and backlight control (GPIO45)
 - FT6336U capacitive touch (I2C: SDA=16, SCL=15, INT=17, RST=18)
 - Wi-Fi, Bluetooth (NimBLE), menu/UI, Evil Portal, and other upstream Marauder features enabled by the target configuration
-- NeoPixel pin mapping (GPIO42)
-- Battery level reading via ADC (`BAT_ADC` / GPIO9, 2:1 divider) shown in the status bar
+- microSD over SDMMC 1-bit, persistent settings (own 16 MB partition table with SPIFFS)
+- Battery level in the status bar (GPIO9) and WS2812 RGB LED (GPIO42)
+
+Current release: **v1.22.0** base, with battery level and RGB LED. Source: branch [`port/fnk0104b-battery-led`](https://github.com/chinderdelis/ESP32Marauder/tree/port/fnk0104b-battery-led), commit `8bd8469`.
 
 ## Flashable binaries
 
@@ -40,24 +42,24 @@ Prebuilt binaries for **FNK01044B 2.8" (ESP32-S3)** are in [`firmware/fnk01044b_
 | `maramau_fnk01044b_s3_2.8_FULL.bin` | `0x0` | **Recommended:** merged image (bootloader + partitions + app) |
 | `bootloader.bin` | `0x0` | Use with partitions + app |
 | `partitions.bin` | `0x8000` | Use with bootloader + app |
+| `ota-data.bin` | `0xe000` | Use with bootloader + app |
 | `maramau_fnk01044b_s3_2.8.bin` | `0x10000` | Application only (do not flash alone to `0x0`) |
 
-Flash the merged image (replace `/dev/ttyACM0` with your serial port):
+See [`FLASH.md`](firmware/fnk01044b_s3_2.8/FLASH.md). In short (replace `/dev/ttyACM0` with your serial port):
 
 ```bash
-python -m esptool --chip esp32s3 -p /dev/ttyACM0 --no-stub write_flash --flash_mode qio --flash_freq 80m --flash_size 16MB 0x0 firmware/fnk01044b_s3_2.8/maramau_fnk01044b_s3_2.8_FULL.bin
+python -m esptool --chip esp32s3 -p /dev/ttyACM0 erase_flash
+python -m esptool --chip esp32s3 -p /dev/ttyACM0 -b 460800 write_flash --flash_mode dio --flash_freq 80m --flash_size 16MB 0x0 firmware/fnk01044b_s3_2.8/maramau_fnk01044b_s3_2.8_FULL.bin
 ```
 
-> Flash with `--no-stub` at default baud. Native USB CDC stalls at high baud
-> rates (e.g. 921600); use the command above.
+> Erasing deletes all settings stored on the board.
 
 ## Known limitations (FNK01044B 2.8" beta)
 
-- **SD card:** ✅ works. On the FNK01044B the card is wired to the **SDMMC** bus (`CLK=38, CMD=40, D0=39`, 1-bit), not SPI (`SD_CS=21` is unused). The firmware initializes it via `SD_MMC` and auto-creates `/SCRIPTS`. Verified on hardware: boot no longer prints "Failed to mount SD Card (SDMMC)" and `ls /` lists the card.
-- **GPS:** enabled in configuration (UART pins mapped in `configs.h`), but not validated on hardware without an attached GPS module.
-- **Battery:** percentage is derived from `BAT_ADC` (GPIO9, 2:1 divider, linear estimate 3.30–4.15 V). It is an estimate and can be inaccurate under load. Charging status (TP4054 `CHRG`) is not mapped to an ESP32 GPIO on this board, so a dedicated charging indicator is not available.
-- **PSRAM:** ✅ resolved. The module is an ESP32-S3 N16R8 with 8 MB **Octal (OPI)** PSRAM; it now initializes correctly (`psramInit()` succeeds, status bar shows `P:` usage). The fork CI/installer targets for this board select OPI PSRAM.
-- **USB CDC serial / flashing:** flashing over native USB CDC (`/dev/ttyACM0`) is reliable with `esptool.py --no-stub` at default baud (921600 triggers a native-USB stall). Persistent serial logging over CDC works after boot.
+- **Battery:** the percentage is a linear estimate from the voltage (3.30–4.15 V) and reads higher while charging. No charging indicator.
+- **GPS:** enabled, not validated (no module).
+- **CSI motion:** omitted (see upstream issue [#1711](https://github.com/justcallmekoko/ESP32Marauder/issues/1711)).
+- **BLE Spam (Samsung):** reported to reboot the board (upstream issue [#1740](https://github.com/justcallmekoko/ESP32Marauder/issues/1740)).
 
 ## Build and flash (from source)
 
@@ -71,7 +73,7 @@ If the device boot-loops after flashing only the app, flash bootloader + partiti
 
 - Create and validate ports for the **Freenove ESP32-S3 Display 3.5"** and **4.0"** variants.
 - Validate **GPS** behavior with an attached module and confirm UART pin mapping for this board.
-- Improve **battery** reporting (calibration/averaging); add charging indication if a usable signal is identified.
+- Improve the **battery** estimate (calibration/averaging).
 - General refinement and testing of the current 2.8" firmware.
 
 ## Repository layout
