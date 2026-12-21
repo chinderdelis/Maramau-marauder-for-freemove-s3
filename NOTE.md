@@ -9,10 +9,10 @@ Aggiornato al 2026-12-21.
   di `osokolowski` (PR #1 sul fork, unita il 2026-12-21): tabella partizioni propria con SPIFFS
   (`installer/partitions/freenove_fnk0104b.csv`).
 - PR upstream #1712: aperta e mergeable, **nessuna review dei maintainer**. Ultimo commento
-  (nostro, 2026-12-21) con l'esito dei test su scheda.
-- CI della #1712: 23 passati, 7 falliti, 3 saltati. FNK0104B passa. I 7 falliti sono altre schede,
+  (nostro, 2026-12-21) sull'aggiunta di batteria e LED.
+- CI della #1712 su `8bd8469`: 23 passati, 7 falliti, 3 saltati. FNK0104B passa. I 7 falliti sono altre schede,
   le stesse 7 falliscono nella nightly di upstream `master` (`BlerpCheck.cpp` della 1.22).
-- Scheda: caricata con la build CI v1.22.0 e funzionante.
+- Scheda: caricata con la build locale v1.22.0 con batteria e LED, funzionante.
 - Release Maramau `maramau-fnk0104b-v1.22.0`: fork `port/fnk0104b-battery-led`, commit `8bd8469`
   (batteria su GPIO9 e LED RGB su GPIO42, aggiunti alla #1712 il 2026-12-21, con descrizione aggiornata e commento). App compilata in locale con
   `~/.cache/fnk-build/build.sh` (stesse versioni della CI), provata sulla scheda.
