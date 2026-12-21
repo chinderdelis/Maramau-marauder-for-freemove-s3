@@ -2,18 +2,18 @@
 
 ## Stato attuale
 
-Dal 2026-12-12 il lavoro è su **due repo sincronizzati a ogni release**: questo repo
-(`chinderdelis/Maramau-marauder-for-freemove-s3`) è il canale release/documentazione per la
-scheda Freenove/Freemove FNK0104B 2.8"; il sorgente attivo sta nel fork
-`chinderdelis/ESP32Marauder`, branch `port/freenove-fnk01044b` (head `124a110`, rebasato su
-upstream `develop` `22385e7` = v1.21.1), con PR (pull request = proposta di modifica su GitHub)
-upstream #1712 aperta e CI (controlli automatici) verde. La riduzione di questo repo a
-release/docs/firmware è pubblicata su `main` (commit `5175208`, follow-up docs `cc38e20`).
-Controllo upstream del 2026-12-12: PR #1712 aperta e mergiable, CI verde, **nessuna risposta
-dei maintainer** (0 review/commenti loro; unico commento è il nostro rebase), issue #1711 aperta
-senza commenti; ultima release stabile upstream **v1.21.1** e `develop` fermo a `22385e7`:
-il branch è già allineato (7 avanti / 0 indietro), nessun rebase necessario finché `develop`
-non avanza.
+Aggiornato al 2026-12-21.
+
+- Sorgente: fork `chinderdelis/ESP32Marauder`, branch `port/freenove-fnk01044b`, head `a9010ac`,
+  rebasato su upstream `develop` `67f2a31` (**v1.22.0**). Include la correzione delle impostazioni
+  di `osokolowski` (PR #1 sul fork, unita il 2026-12-21): tabella partizioni propria con SPIFFS
+  (`installer/partitions/freenove_fnk0104b.csv`).
+- PR upstream #1712: aperta e mergeable, **nessuna review dei maintainer**. Ultimo commento
+  (nostro, 2026-12-21) con l'esito dei test su scheda.
+- CI della #1712: 23 passati, 7 falliti, 3 saltati. FNK0104B passa. I 7 falliti sono altre schede,
+  le stesse 7 falliscono nella nightly di upstream `master` (`BlerpCheck.cpp` della 1.22).
+- Scheda: caricata con la build CI v1.22.0 e funzionante.
+- Questo repo: la release `v0.1.0-beta` contiene ancora i **binari vecchi**, non la 1.22.
 
 ## Obiettivo
 
@@ -58,45 +58,31 @@ Fatto e verificato (sessione 2026-12-12):
 
 ## Cosa è stato verificato (e come)
 
-- CI della PR #1712 sul nuovo head: `gh pr checks 1712 --repo justcallmekoko/ESP32Marauder`
-  → **30 pass, 3 skipping, 0 fail**, incluso il job `installer Freenove FNK0104B 2.8-inch`.
-- Integrità binari release: `sha256sum firmware/fnk01044b_s3_2.8/*.bin` in `maramau` coincide
-  con i digest SHA-256 degli asset della release `v0.1.0-beta` (FULL, app, bootloader, partitions).
-- Untracked di `maramau` confrontati con diff ricorsivo contro la copia upstream: tutti identici
-  tranne la PNG `marauder`, salvata nel backup indicato sopra.
-- Rebase: `git rev-list --left-right --count HEAD...upstream/develop` = `7 0` prima del push.
-- Stato upstream verificato il 2026-12-12 via `gh`: PR #1712 `OPEN`/`MERGEABLE`, head
-  `124a110`, 0 review e nessun commento dei maintainer (solo il nostro commento di rebase);
-  issue #1711 aperta con 0 commenti; release stabile più recente v1.21.1 (2026-12-03);
-  `develop` = `22385e7` (invariato dal 2026-12-01); confronto API `develop...fork` =
-  ahead 7 / behind 0. Nessuna nuova release a cui riallinearsi.
+2026-12-21:
+
+- Test del fork: `python3 -m unittest discover -s tools -p 'test_*.py'`, 110 passati.
+- Scheda, dopo cancellazione completa e flash della build CI `installer-freenove_fnk0104b`
+  (hash SHA-256 verificati): versione 1.22.0; `ChanHop` resta attivo dopo il riavvio; microSD
+  30 GB in lettura e scrittura (`sniffbeacon` ha salvato un pcap); scansione su più canali;
+  display e touch ok (controllo a vista).
 
 ## Cosa NON è verificato
 
-- Build locale con arduino-cli nel clone fork: **non eseguita** in questa sessione (la CI GitHub
-  ha compilato il target Freenove; la toolchain locale non è stata lanciata).
-- Flash su hardware reale dei binari attuali: non rieseguito il 2026-12-12 (validazioni hardware
-  pregresse restano documentate in `README.md` e nella PR #1712).
-- GPS: abilitato in configurazione ma senza modulo; CSI motion: omesso di proposito (vedi issue
-  upstream #1711).
+- GPS: abilitato in configurazione ma senza modulo.
+- CSI motion: omesso di proposito (vedi issue upstream #1711).
+- Build locale con arduino-cli: non eseguita, si usa la build della CI GitHub.
+- Copia completa dei 16 MB di flash: la lettura via USB si è interrotta due volte a circa il 18%.
 
 ## Prossimi passi
 
-Checklist release sincronizzata (ripetere per ogni nuova release):
-
-1. Fork: `git -C /home/anto/progetti/freemoove/ESP32Marauder fetch upstream`, checkout
-   `port/freenove-fnk01044b`, `git rebase upstream/develop`, push
-   `--force-with-lease origin port/freenove-fnk01044b`; controllare
-   `gh pr checks 1712 --repo justcallmekoko/ESP32Marauder`.
-2. Build dal commit esatto del fork e verifica hash SHA-256 degli output.
-3. Maramau: copiare i binari in `firmware/fnk01044b_s3_2.8/`, creare la Release GitHub con nome
-   personalizzato (es. `maramau-fnk0104b-vX.Y.Z`) allegando FULL/app/bootloader/partitions,
-   note con base upstream + commit fork + link PR #1712; aggiornare questo file e `README.md`.
-4. Commento breve sulla PR #1712 con link alla nuova Release Maramau.
-5. Chiudere l'issue upstream #1711 solo dopo il merge della PR.
-6. Monitorare PR #1712: se dopo circa una settimana dal commento di rebase (2026-12-12) non
-   arriva risposta, un unico follow-up educato (CI verde + validazione hardware); riallineare
-   il branch solo quando `upstream/develop` avanza oltre `22385e7`.
+1. Aspettare la review della #1712 e la correzione upstream delle 7 schede (vedi PR upstream
+   #1738, da verificare che le risolva tutte).
+2. Facoltativo: nuova release Maramau con i binari v1.22.0 (FULL/app/bootloader/partitions),
+   note con base upstream, commit del fork e link alla #1712; aggiornare `README.md`.
+3. Per ogni nuova versione: `git fetch upstream`, rebase su `upstream/develop` (mai `master` da
+   solo: upstream ha anche un tag con quel nome, issue #1726), test, push
+   `--force-with-lease` sul solo branch del port, controllo CI.
+4. Chiudere l'issue upstream #1711 solo dopo il merge della PR.
 
 ## Regole di sicurezza specifiche
 
