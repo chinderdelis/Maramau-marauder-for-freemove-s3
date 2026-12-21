@@ -4,7 +4,7 @@
 
 Aggiornato al 2026-12-21.
 
-- Sorgente: fork `chinderdelis/ESP32Marauder`, branch `port/freenove-fnk01044b`, head `a9010ac`,
+- Sorgente: fork `chinderdelis/ESP32Marauder`, branch `port/freenove-fnk01044b`, head `8bd8469`,
   rebasato su upstream `develop` `67f2a31` (**v1.22.0**). Include la correzione delle impostazioni
   di `osokolowski` (PR #1 sul fork, unita il 2026-12-21): tabella partizioni propria con SPIFFS
   (`installer/partitions/freenove_fnk0104b.csv`).
@@ -14,7 +14,7 @@ Aggiornato al 2026-12-21.
   le stesse 7 falliscono nella nightly di upstream `master` (`BlerpCheck.cpp` della 1.22).
 - Scheda: caricata con la build CI v1.22.0 e funzionante.
 - Release Maramau `maramau-fnk0104b-v1.22.0`: fork `port/fnk0104b-battery-led`, commit `8bd8469`
-  (batteria su GPIO9 e LED RGB su GPIO42, non ancora nella #1712). App compilata in locale con
+  (batteria su GPIO9 e LED RGB su GPIO42, aggiunti alla #1712 il 2026-12-21, con descrizione aggiornata e commento). App compilata in locale con
   `~/.cache/fnk-build/build.sh` (stesse versioni della CI), provata sulla scheda.
 
 ## Obiettivo
@@ -79,7 +79,7 @@ Fatto e verificato (sessione 2026-12-12):
 
 1. Aspettare la review della #1712 e la correzione upstream delle 7 schede (vedi PR upstream
    #1738, da verificare che le risolva tutte).
-2. Proporre upstream batteria e LED: aggiungerli alla #1712 o con una PR successiva.
+2. Se i maintainer preferiscono batteria e LED in una PR separata, toglierli dalla #1712.
 3. Per ogni nuova versione: `git fetch upstream`, rebase su `upstream/develop` (mai `master` da
    solo: upstream ha anche un tag con quel nome, issue #1726), test, push
    `--force-with-lease` sul solo branch del port, controllo CI.
