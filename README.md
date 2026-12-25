@@ -93,6 +93,8 @@ If the device boot-loops after flashing only the app, flash bootloader + partiti
 
 This project is not affiliated with or endorsed by Just Call Me Koko, ESP32Marauder, Freenove, or Freemove.
 
+FNK0104B port and releases by [Antonino Albanese (chinderdelis)](https://github.com/chinderdelis).
+
 ## Issues and feedback
 
 The functionality tested on the FNK01044B 2.8" hardware works as expected. If you find malfunctions, missing features, or bugs, please report them by opening a GitHub issue with your board variant, firmware version/build, steps to reproduce, and observed behavior.
